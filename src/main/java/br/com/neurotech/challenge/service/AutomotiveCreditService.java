@@ -1,13 +1,21 @@
 package br.com.neurotech.challenge.service;
 
-import br.com.neurotech.challenge.entity.NeurotechClient;
-import br.com.neurotech.challenge.entity.VehicleModel;
+import br.com.neurotech.challenge.model.Client;
+import br.com.neurotech.challenge.model.VehicleModel;
+import br.com.neurotech.challenge.service.interfaces.AutomotiveCreditI;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AutomotiveCreditService {
+@AllArgsConstructor
+public class AutomotiveCreditService implements AutomotiveCreditI {
 
-    public boolean isEligible(NeurotechClient client, VehicleModel vehicleType) {
+    private final ClientService clientService;
+
+    @Override
+    public boolean isEligible(Long clientId, VehicleModel vehicleType) {
+
+        var client = clientService.findById(clientId);
 
         return switch (vehicleType) {
             case HATCH -> isHatchEligible(client);
@@ -15,12 +23,12 @@ public class AutomotiveCreditService {
         };
     }
 
-    private boolean isHatchEligible(NeurotechClient client) {
+    private boolean isHatchEligible(Client client) {
         return client.getIncome() >= 5000
                 && client.getIncome() <= 15000;
     }
 
-    private boolean isSuvEligible(NeurotechClient client) {
+    private boolean isSuvEligible(Client client) {
         return client.getIncome() > 8000
                 && client.getAge() > 20;
     }

@@ -1,41 +1,41 @@
 package br.com.neurotech.challenge.controller;
 
-import br.com.neurotech.challenge.entity.AutomotiveCreditResponse;
-import br.com.neurotech.challenge.entity.NeurotechClient;
-import br.com.neurotech.challenge.entity.VehicleModel;
+import br.com.neurotech.challenge.model.AutomotiveCreditResponse;
+import br.com.neurotech.challenge.model.VehicleModel;
 import br.com.neurotech.challenge.service.AutomotiveCreditService;
-import br.com.neurotech.challenge.service.NeurotechClientI;
-import br.com.neurotech.challenge.service.NeurotechClientService;
-import org.springframework.http.HttpHeaders;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
-
 @RestController
 @RequestMapping("/api/clients")
+@AllArgsConstructor
+@Tag(name = "Crédito Automotivo", description = "Avaliação de crédito para veículos")
 public class AutomotiveCreditController {
 
-    private final NeurotechClientService clientService;
     private final AutomotiveCreditService automotiveCreditService;
 
-    public AutomotiveCreditController(
-            NeurotechClientService clientService,
-            AutomotiveCreditService automotiveCreditService) {
-        this.clientService = clientService;
-        this.automotiveCreditService = automotiveCreditService;
-    }
-
-    @GetMapping("/{clientId}/automotive-credit")
-    public AutomotiveCreditResponse checkAutomotiveCredit(
+    @Operation(
+            summary = "Avaliar crédito automotivo",
+            description = "Avalia se um cliente é elegível para crédito automotivo com base no tipo de veículo"
+    )
+    @ApiResponse(responseCode = "200", description = "Avaliação realizada com sucesso")
+    @GetMapping("/{clientId}/credit/automotive")
+    public ResponseEntity<AutomotiveCreditResponse> checkAutomotiveCredit(
+            @Parameter(description = "ID do cliente", example = "1")
             @PathVariable Long clientId,
+            @Parameter(description = "Modelo do veículo", example = "HATCH")
             @RequestParam VehicleModel vehicleType) {
 
-        NeurotechClient client = clientService.findById(clientId);
+        boolean eligible = automotiveCreditService.isEligible(clientId, vehicleType);
 
-        boolean eligible = automotiveCreditService.isEligible(client, vehicleType);
-
-        return new AutomotiveCreditResponse(clientId, vehicleType, eligible);
+        return ResponseEntity.ok(
+                new AutomotiveCreditResponse(clientId, vehicleType, eligible)
+        );
     }
 }
 

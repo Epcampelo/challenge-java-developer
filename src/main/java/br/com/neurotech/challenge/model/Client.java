@@ -1,4 +1,4 @@
-package br.com.neurotech.challenge.entity;
+package br.com.neurotech.challenge.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -6,7 +6,7 @@ import lombok.Data;
 @Entity
 @Table(name = "clients")
 @Data
-public class NeurotechClient {
+public class Client {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
